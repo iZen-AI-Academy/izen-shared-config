@@ -30,7 +30,8 @@ Assignment codes come from `assignment_config.json`, currently `FM2`
 (Python), `FM3` (NumPy), `FM4` (Pandas), `FM7` (Feature Engineering) for the
 Foundations course (course_id 21), and `M2A`, `M2B`, `M2C`, `M3A`, `M3B`,
 `M3C`, `M3D`, `M4`, `M5A`, `M5B` for the Machine Learning Engineer course
-(course_id 19). Each entry in `assignment_config.json` is `{"template": ...,
+(course_id 19), plus `DAEM1U7`, `DAEM2U5`, `DAEM2U8`, `DAEM2U10`, `DAEM3U6`,
+`DAEM4U6`, `DAEM5U6`, `DAEM6U5` for the Data Analyst Essentials course. Each entry in `assignment_config.json` is `{"template": ...,
 "prefix": ..., "private": ...}`; adding a new assignment just means adding a
 new entry to that file, no code changes needed. Pushing a change to `roster.csv` on `main` triggers the
 `Provision student repos` workflow automatically; it skips any repo that
