@@ -84,7 +84,7 @@ def main():
         time.sleep(2)
         add_collaborator(gh, repo_name, username)
         if cfg["private"]:
-            set_private_repo_secrets(token, repo_name)
+            set_private_repo_secrets(token, repo_name, code)
     except GithubException as e:
         print(f"Something went wrong creating your repo: {e}\n\n"
               f"A staff member will need to look into this.")

@@ -147,23 +147,41 @@ def set_repo_secret(token: str, repo_name: str, secret_name: str, secret_value: 
     resp.raise_for_status()
 
 
-def set_private_repo_secrets(token: str, repo_name: str) -> None:
-    """Push MOODLE_URL/MOODLE_TOKEN onto a private repo as repo-level secrets.
+def secrets_for_assignment(assignment_code: str | None = None) -> list[tuple[str, str]]:
+    """Return [(repo_secret_name, source_env_var), ...] for a private assignment repo.
+
+    Always includes MOODLE_URL and MOODLE_TOKEN. Assignments may optionally declare
+    an `extra_secrets` mapping in assignment_config.json (for example, pushing a
+    per-lab hidden marking key as `LABKIT_MARKING_KEY_B64` onto each student repo).
+    """
+    pairs = [(name, name) for name in REQUIRED_SECRETS_FOR_PRIVATE_REPOS]
+    if assignment_code and assignment_code in ASSIGNMENT_CONFIG:
+        extra = ASSIGNMENT_CONFIG[assignment_code].get("extra_secrets") or {}
+        if not isinstance(extra, dict):
+            raise ValueError(f"assignment '{assignment_code}': extra_secrets must be a JSON object")
+        for target_name, source_env in extra.items():
+            pairs.append((str(target_name), str(source_env)))
+    return pairs
+
+
+def set_private_repo_secrets(token: str, repo_name: str, assignment_code: str | None = None) -> None:
+    """Push MOODLE_URL/MOODLE_TOKEN (plus any per-assignment extra_secrets) onto a private repo.
 
     Best-effort per secret: a missing env var or API failure is reported but
     doesn't fail provisioning, since the repo + collaborator invite already
     succeeded and are the higher-priority outcome.
     """
-    for name in REQUIRED_SECRETS_FOR_PRIVATE_REPOS:
-        value = os.environ.get(name)
+    for target_name, source_env in secrets_for_assignment(assignment_code):
+        value = os.environ.get(source_env)
         if not value:
-            print(f"[warn] env var {name} not set, skipping repo secret on {repo_name}", file=sys.stderr)
+            print(f"[warn] env var {source_env} not set, skipping repo secret {target_name} on {repo_name}",
+                  file=sys.stderr)
             continue
         try:
-            set_repo_secret(token, repo_name, name, value)
-            print(f"[create] set repo secret {name} on {repo_name}")
+            set_repo_secret(token, repo_name, target_name, value)
+            print(f"[create] set repo secret {target_name} on {repo_name}")
         except requests.HTTPError as e:
-            print(f"[warn] could not set repo secret {name} on {repo_name}: {e}", file=sys.stderr)
+            print(f"[warn] could not set repo secret {target_name} on {repo_name}: {e}", file=sys.stderr)
 
 
 def add_collaborator(gh: Github, repo_name: str, username: str) -> None:
@@ -214,7 +232,8 @@ def main():
             continue
 
         if args.dry_run:
-            secret_note = (f", and set repo secrets: {', '.join(REQUIRED_SECRETS_FOR_PRIVATE_REPOS)}"
+            secret_names = [t for t, _ in secrets_for_assignment(code)]
+            secret_note = (f", and set repo secrets: {', '.join(secret_names)}"
                             if cfg["private"] else "")
             print(f"[dry-run] would create {ORG}/{repo_name} from {cfg['template']} "
                   f"(private={cfg['private']}), add {username} as collaborator{secret_note}")
@@ -227,7 +246,7 @@ def main():
             add_collaborator(gh, repo_name, username)
             print(f"[create] added {username} as collaborator on {repo_name}")
             if cfg["private"]:
-                set_private_repo_secrets(token, repo_name)
+                set_private_repo_secrets(token, repo_name, code)
             created += 1
         except (requests.HTTPError, GithubException) as e:
             print(f"[error] {repo_name}: {e}", file=sys.stderr)
