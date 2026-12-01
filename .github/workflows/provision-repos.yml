@@ -29,6 +29,14 @@ jobs:
           PROVISION_PAT: ${{ secrets.PROVISION_PAT }}
           MOODLE_URL: ${{ secrets.MOODLE_URL }}
           MOODLE_TOKEN: ${{ secrets.MOODLE_TOKEN }}
+          LABKIT_MARKING_KEY_DAEM1U7: ${{ secrets.LABKIT_MARKING_KEY_DAEM1U7 }}
+          LABKIT_MARKING_KEY_DAEM2U5: ${{ secrets.LABKIT_MARKING_KEY_DAEM2U5 }}
+          LABKIT_MARKING_KEY_DAEM2U8: ${{ secrets.LABKIT_MARKING_KEY_DAEM2U8 }}
+          LABKIT_MARKING_KEY_DAEM2U10: ${{ secrets.LABKIT_MARKING_KEY_DAEM2U10 }}
+          LABKIT_MARKING_KEY_DAEM3U6: ${{ secrets.LABKIT_MARKING_KEY_DAEM3U6 }}
+          LABKIT_MARKING_KEY_DAEM4U6: ${{ secrets.LABKIT_MARKING_KEY_DAEM4U6 }}
+          LABKIT_MARKING_KEY_DAEM5U6: ${{ secrets.LABKIT_MARKING_KEY_DAEM5U6 }}
+          LABKIT_MARKING_KEY_DAEM6U5: ${{ secrets.LABKIT_MARKING_KEY_DAEM6U5 }}
         run: |
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             python provision_repos.py --roster roster.csv --dry-run

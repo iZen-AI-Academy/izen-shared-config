@@ -45,6 +45,14 @@ jobs:
           PROVISION_PAT: ${{ secrets.PROVISION_PAT }}
           MOODLE_URL: ${{ secrets.MOODLE_URL }}
           MOODLE_TOKEN: ${{ secrets.MOODLE_TOKEN }}
+          LABKIT_MARKING_KEY_DAEM1U7: ${{ secrets.LABKIT_MARKING_KEY_DAEM1U7 }}
+          LABKIT_MARKING_KEY_DAEM2U5: ${{ secrets.LABKIT_MARKING_KEY_DAEM2U5 }}
+          LABKIT_MARKING_KEY_DAEM2U8: ${{ secrets.LABKIT_MARKING_KEY_DAEM2U8 }}
+          LABKIT_MARKING_KEY_DAEM2U10: ${{ secrets.LABKIT_MARKING_KEY_DAEM2U10 }}
+          LABKIT_MARKING_KEY_DAEM3U6: ${{ secrets.LABKIT_MARKING_KEY_DAEM3U6 }}
+          LABKIT_MARKING_KEY_DAEM4U6: ${{ secrets.LABKIT_MARKING_KEY_DAEM4U6 }}
+          LABKIT_MARKING_KEY_DAEM5U6: ${{ secrets.LABKIT_MARKING_KEY_DAEM5U6 }}
+          LABKIT_MARKING_KEY_DAEM6U5: ${{ secrets.LABKIT_MARKING_KEY_DAEM6U5 }}
           GITHUB_USERNAME: ${{ steps.parse.outputs.username }}
           ASSIGNMENT_CODE: ${{ steps.parse.outputs.code }}
         run: python provision_from_issue.py > result.md 2> error.log
