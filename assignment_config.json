@@ -68,5 +68,45 @@
     "template": "mle-m2a-regression-metrics-template",
     "prefix": "mle-m2a-regression-metrics",
     "private": true
+  },
+  "DAEM1U7": {
+    "template": "dae-m1u7-blueprint-template",
+    "prefix": "dae-m1u7-blueprint",
+    "private": true
+  },
+  "DAEM2U5": {
+    "template": "dae-m2u5-sql-lab-1-template",
+    "prefix": "dae-m2u5-sql-lab-1",
+    "private": true
+  },
+  "DAEM2U8": {
+    "template": "dae-m2u8-sql-lab-2-template",
+    "prefix": "dae-m2u8-sql-lab-2",
+    "private": true
+  },
+  "DAEM2U10": {
+    "template": "dae-m2u10-sql-lab-3-template",
+    "prefix": "dae-m2u10-sql-lab-3",
+    "private": true
+  },
+  "DAEM3U6": {
+    "template": "dae-m3u6-messy-motor-pool-template",
+    "prefix": "dae-m3u6-messy-motor-pool",
+    "private": true
+  },
+  "DAEM4U6": {
+    "template": "dae-m4u6-did-it-work-template",
+    "prefix": "dae-m4u6-did-it-work",
+    "private": true
+  },
+  "DAEM5U6": {
+    "template": "dae-m5u6-dashboard-pivot-template",
+    "prefix": "dae-m5u6-dashboard-pivot",
+    "private": true
+  },
+  "DAEM6U5": {
+    "template": "dae-m6u5-release-review-template",
+    "prefix": "dae-m6u5-release-review",
+    "private": true
   }
 }

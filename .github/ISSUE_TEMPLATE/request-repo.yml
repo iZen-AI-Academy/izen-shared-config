@@ -29,5 +29,13 @@ body:
         - "M4 - Clustering"
         - "M5A - PCA"
         - "M5B - Validation"
+        - "DAEM1U7 - Read the Blueprint"
+        - "DAEM2U5 - SQL Lab 1 (SELECT, WHERE, Aggregate)"
+        - "DAEM2U8 - SQL Lab 2 (Joins & Combining Tables)"
+        - "DAEM2U10 - SQL Lab 3 (Subqueries, CTEs & Functions)"
+        - "DAEM3U6 - The Messy Motor Pool (Data Cleaning)"
+        - "DAEM4U6 - Did It Work (Statistical Testing)"
+        - "DAEM5U6 - Build the Dashboard & Pivot"
+        - "DAEM6U5 - The Release Review (Governance & QA)"
     validations:
       required: true

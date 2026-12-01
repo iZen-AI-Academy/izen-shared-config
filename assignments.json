@@ -3,7 +3,7 @@
     "activity_id": 202,
     "course": "python"
   },
-    "fm4": {
+  "fm4": {
     "activity_id": 201,
     "course": "numpy"
   },
@@ -42,5 +42,37 @@
   "m4": {
     "activity_id": 170,
     "course": "ml_engineer"
+  },
+  "daem1u7": {
+    "activity_id": "TBD_ACTIVITY_ID",
+    "course": "data_analyst_essentials"
+  },
+  "daem2u5": {
+    "activity_id": "TBD_ACTIVITY_ID",
+    "course": "data_analyst_essentials"
+  },
+  "daem2u8": {
+    "activity_id": "TBD_ACTIVITY_ID",
+    "course": "data_analyst_essentials"
+  },
+  "daem2u10": {
+    "activity_id": "TBD_ACTIVITY_ID",
+    "course": "data_analyst_essentials"
+  },
+  "daem3u6": {
+    "activity_id": "TBD_ACTIVITY_ID",
+    "course": "data_analyst_essentials"
+  },
+  "daem4u6": {
+    "activity_id": "TBD_ACTIVITY_ID",
+    "course": "data_analyst_essentials"
+  },
+  "daem5u6": {
+    "activity_id": "TBD_ACTIVITY_ID",
+    "course": "data_analyst_essentials"
+  },
+  "daem6u5": {
+    "activity_id": "TBD_ACTIVITY_ID",
+    "course": "data_analyst_essentials"
   }
 }
