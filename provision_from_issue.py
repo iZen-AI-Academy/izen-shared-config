@@ -16,6 +16,7 @@ import os
 import sys
 import time
 
+import requests
 from github import Auth, Github, GithubException
 
 from provision_repos import (
@@ -40,7 +41,7 @@ def is_known_student(username: str) -> bool:
     created for them.
     """
     username = username.strip().lower()
-    with open(MOODLE_MAP_PATH, newline="", encoding="utf-8") as f:
+    with open(MOODLE_MAP_PATH, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         return any(row.get("github_username", "").strip().lower() == username for row in reader)
 
@@ -85,9 +86,10 @@ def main():
         add_collaborator(gh, repo_name, username)
         if cfg["private"]:
             set_private_repo_secrets(token, repo_name, code)
-    except GithubException as e:
-        print(f"Something went wrong creating your repo: {e}\n\n"
-              f"A staff member will need to look into this.")
+    except (GithubException, requests.RequestException) as e:
+        print(f"[error] provisioning {repo_name} failed: {e}", file=sys.stderr)
+        print("Something went wrong creating your repo.\n\n"
+              "A staff member will need to look into this.")
         sys.exit(1)
 
     print(f"Your repo is ready: **https://github.com/{ORG}/{repo_name}**\n\n"

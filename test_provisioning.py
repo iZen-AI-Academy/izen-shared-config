@@ -26,7 +26,9 @@ def _ensure_stub_deps():
 _ensure_stub_deps()
 
 import backfill_repo_secrets  # noqa: E402
+import provision_from_issue  # noqa: E402
 import provision_repos  # noqa: E402
+import requests  # noqa: E402
 
 
 def test_secrets_for_assignment_defaults_without_extra_secrets():
@@ -51,7 +53,7 @@ def test_secrets_for_assignment_includes_extra_secrets(monkeypatch):
     ]
 
 
-def test_set_private_repo_secrets_pushes_extra_secret(monkeypatch):
+def test_set_private_repo_secrets_pushes_extra_secret_and_keeps_stdout_clean(monkeypatch, capsys):
     fake_cfg = dict(provision_repos.ASSIGNMENT_CONFIG)
     fake_cfg["DAEM2U5"] = {
         "template": "dae-m2u5-sql-lab-1-template",
@@ -72,11 +74,35 @@ def test_set_private_repo_secrets_pushes_extra_secret(monkeypatch):
     )
 
     provision_repos.set_private_repo_secrets("pat", "dae-m2u5-sql-lab-1-alice", "DAEM2U5")
+    captured = capsys.readouterr()
+    assert captured.out == ""  # must never leak secret telemetry into public issue comments
+    assert "[create] set repo secret LABKIT_MARKING_KEY_B64" in captured.err
     assert pushed == [
         ("dae-m2u5-sql-lab-1-alice", "MOODLE_URL", "https://learn.izen.ai/webservice/rest/server.php"),
         ("dae-m2u5-sql-lab-1-alice", "MOODLE_TOKEN", "tok"),
         ("dae-m2u5-sql-lab-1-alice", "LABKIT_MARKING_KEY_B64", "b64-secret-key"),
     ]
+
+
+def test_provision_from_issue_handles_requests_http_error(monkeypatch, capsys):
+    monkeypatch.setenv("PROVISION_PAT", "fake-pat")
+    monkeypatch.setenv("GITHUB_USERNAME", "alice")
+    monkeypatch.setenv("ASSIGNMENT_CODE", "FM2")
+    monkeypatch.setattr(provision_from_issue, "is_known_student", lambda u: True)
+    monkeypatch.setattr(provision_from_issue, "Github", lambda auth=None: object())
+    monkeypatch.setattr(provision_from_issue, "repo_exists", lambda gh, name: False)
+
+    def _boom(*args, **kwargs):
+        raise requests.HTTPError("404 Template Not Found")
+
+    monkeypatch.setattr(provision_from_issue, "generate_from_template", _boom)
+
+    with pytest.raises(SystemExit) as exc:
+        provision_from_issue.main()
+    assert exc.value.code == 1
+    captured = capsys.readouterr()
+    assert "Something went wrong creating your repo" in captured.out
+    assert "404 Template Not Found" in captured.err
 
 
 def test_backfill_prefixes_derived_from_assignment_config():

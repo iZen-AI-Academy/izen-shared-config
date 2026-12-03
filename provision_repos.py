@@ -179,8 +179,8 @@ def set_private_repo_secrets(token: str, repo_name: str, assignment_code: str | 
             continue
         try:
             set_repo_secret(token, repo_name, target_name, value)
-            print(f"[create] set repo secret {target_name} on {repo_name}")
-        except requests.HTTPError as e:
+            print(f"[create] set repo secret {target_name} on {repo_name}", file=sys.stderr)
+        except requests.RequestException as e:
             print(f"[warn] could not set repo secret {target_name} on {repo_name}: {e}", file=sys.stderr)
 
 
@@ -191,7 +191,7 @@ def add_collaborator(gh: Github, repo_name: str, username: str) -> None:
 
 def load_roster(path: str) -> list[tuple[str, str]]:
     rows = []
-    with open(path, newline="", encoding="utf-8") as f:
+    with open(path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         for i, row in enumerate(reader, start=2):
             username = (row.get("github_username") or "").strip()
