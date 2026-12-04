@@ -20,32 +20,28 @@ import sys
 
 from github import Auth, Github
 
-from provision_repos import ORG, set_private_repo_secrets
+from provision_repos import ASSIGNMENT_CONFIG, ORG, set_private_repo_secrets
 
-# Prefixes of assignments known to be private (see assignment_config.json).
-# Includes both pandas prefixes still in use (fm4-pandas-* and the older
-# fm5-pandas-*). fm3-python-programming-* (FM2) was public until students
-# were found to be able to browse each other's public repos;
-# convert_fm2_to_private.py handles the one-time visibility flip for
-# existing repos, this list just needs to include the prefix so future runs
-# of this script also cover them. M2A is excluded -- its template is
-# empty/unusable, so no valid student repos exist for it yet.
-PRIVATE_REPO_PREFIXES = (
-    "fm3-python-programming-",
-    "fm4-numpy-",
-    "fm4-pandas-",
+# Legacy prefixes that may still exist on older student repos even if renamed in
+# assignment_config.json (e.g. fm5-pandas-* alongside fm4-pandas-*).
+LEGACY_PRIVATE_PREFIXES = (
     "fm5-pandas-",
-    "fm8-feature-engineering-",
-    "mle-m2b-regression-gda-",
-    "mle-m2c-regression-car-price-",
-    "mle-m3a-classification-metrics-",
-    "mle-m3b-classification-logistic-regression-",
-    "mle-m3c-classification-svm-",
-    "mle-m3d-classification-dct-",
-    "mle-m4-clustering-",
-    "mle-m5a-pca-",
-    "mle-m5b-validation-",
 )
+
+
+def private_repo_prefixes() -> tuple[str, ...]:
+    """Build the private student-repo prefix list dynamically from assignment_config.json."""
+    prefixes = {f"{cfg['prefix']}-" for cfg in ASSIGNMENT_CONFIG.values() if cfg.get("private")}
+    prefixes.update(LEGACY_PRIVATE_PREFIXES)
+    return tuple(sorted(prefixes))
+
+
+def assignment_code_for_repo(repo_name: str) -> str | None:
+    """Resolve a student repo name back to its assignment code when unambiguous."""
+    for code, cfg in ASSIGNMENT_CONFIG.items():
+        if repo_name.startswith(f"{cfg['prefix']}-"):
+            return code
+    return None
 
 
 def find_private_assignment_repos(gh: Github) -> list[str]:
@@ -55,12 +51,13 @@ def find_private_assignment_repos(gh: Github) -> list[str]:
     their student repos (e.g. mle-m2b-regression-gda-template) -- they're
     never a student's actual submission and don't need grading secrets.
     """
+    prefixes = private_repo_prefixes()
     org = gh.get_organization(ORG)
     names = []
     for repo in org.get_repos():
         if (repo.private and not repo.is_template
                 and not repo.name.endswith(("-template", "_template"))
-                and repo.name.startswith(PRIVATE_REPO_PREFIXES)):
+                and repo.name.startswith(prefixes)):
             names.append(repo.name)
     return names
 
@@ -81,10 +78,11 @@ def main():
     print(f"found {len(repo_names)} private assignment repos")
 
     for repo_name in repo_names:
+        code = assignment_code_for_repo(repo_name)
         if args.dry_run:
-            print(f"[dry-run] would set repo secrets on {repo_name}")
+            print(f"[dry-run] would set repo secrets on {repo_name} (code={code or 'legacy'})")
             continue
-        set_private_repo_secrets(token, repo_name)
+        set_private_repo_secrets(token, repo_name, code)
 
     print(f"\ndone: {len(repo_names)} repos processed")
 
